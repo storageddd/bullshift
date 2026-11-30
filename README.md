@@ -1,146 +1,148 @@
 # bullSHIFT
 
-Аркадный 2D-файтинг для **Game Off 2026** (тема — SHIFT). Дерёшься одной клавишей **Shift**: тапы — удары и комбо, удержание — блок. С неба падает всякий хлам, а арена «шифтится» прямо посреди раунда.
+An arcade 2D fighting game made for **GitHub Game Off 2026** (theme: SHIFT). You fight with a single key — **Shift**: tap to punch and chain combos, hold to block. Junk keeps falling from the sky, and the arena *shifts* right in the middle of a round.
 
-## Запуск
+▶ **Play in the browser:** https://storaged.itch.io/bullshift
+
+## Running locally
 
 ```bash
 npm install
-npm run dev      # dev-сервер на http://localhost:5173
-npm run build    # проверка типов + сборка в dist/
-npm run preview  # посмотреть собранную версию
+npm run dev      # dev server at http://localhost:5173
+npm run build    # type check + build into dist/
+npm run preview  # preview the production build
 ```
 
-Стек: PixiJS 8 + TypeScript + Vite 4.5. Vite 4.5 выбран потому, что он работает на Node 16; если обновишь Node до 18+, можно поднять Vite до свежей версии.
+Stack: PixiJS 8 + TypeScript + Vite 4.5. Vite 4.5 was chosen because it runs on Node 16; if you upgrade to Node 18+, you can bump Vite to the latest version.
 
-## Управление
+## Controls
 
-| | Левый боец | Правый боец |
+| | Left fighter | Right fighter |
 |---|---|---|
-| Ходьба | A / D | ← / → |
-| Прыжок | W | ↑ |
-| Присесть | S | ↓ |
-| Удар / комбо | тапы Left Shift | тапы Right Shift |
-| Блок | держать Left Shift (> 0.25 с) | держать Right Shift |
+| Walk | A / D | ← / → |
+| Jump | W | ↑ |
+| Crouch | S | ↓ |
+| Punch / combo | tap Left Shift | tap Right Shift |
+| Block | hold Left Shift (> 0.25 s) | hold Right Shift |
 
-Esc — пауза (Q — в меню) · M — весь звук · N — музыка · V — голос диктора · F — полный экран · L в меню — язык (7 языков).
+Esc — pause (Q — back to menu) · M — all sound · N — music · V — announcer voice · F — fullscreen · L in the menu — language (7 languages).
 
-**Комбо — цепочкой:** каждый тап бьёт сразу, следующие тапы в течение 0.38 с продолжают серию: джеб 4 → двойка (+5 = 9) → удар ногой в корпус (+7 = 16) → круговой удар ногой (+9 = 25, отбрасывание и 0.6 с беспомощности).
-**Удары ногами отдельно:** присед + тап — подсечка (по ногам, 6 урона, сбивает; спасает только прыжок), в прыжке + тап — удар ногой в полёте (7).
-**Матч — до 2 побед в раундах:** между раундами HP восстанавливается, каждый раунд — на новой случайной арене (и первый тоже случайный). При ничьих — не больше 5 раундов.
-Джеб и двойка бьют в голову, поэтому присед от них уворачивает. Комбо бьёт в корпус, мощный удар — по всему телу.
+**Combos chain:** every tap hits immediately, and further taps within 0.38 s continue the string: jab 4 → double (+5 = 9) → body kick (+7 = 16) → roundhouse kick (+9 = 25, knockback and 0.6 s of helplessness).
+**Standalone kicks:** crouch + tap — sweep (hits the legs, 6 damage, knocks down; only a jump avoids it), in the air + tap — flying kick (7).
+**A match is best of 3 rounds:** HP is restored between rounds, and every round takes place in a new random arena (the first one is random too). With draws, there are at most 5 rounds.
+The jab and the double hit the head, so crouching dodges them. Combo hits land on the body, the power hit covers the whole body.
 
-## Что внутри
+## What's inside
 
-- **Предметы** (каждые 4–7 с падают на парашюте в центр): аптечка, урон ×2, скорость, отрава (выглядит почти как аптечка), залипшая клавиша (у врага), динамит («горячая картошка»: коснись врага, чтобы передать), мина.
-- **15 арен** (меняются каждые 15–20 с, первая смена на 8–10 с) — у каждой свои правила боя (`mods` в `src/battle/arenas.ts`), правило написано под названием арены:
-  | Арена | Правила |
+- **Items** (one parachutes into the center every 4–7 s): medkit, damage ×2, speed, poison (looks almost like a medkit), sticky key (affects the enemy), dynamite ("hot potato": touch the enemy to pass it), mine.
+- **15 arenas** (they change every 15–20 s, the first change happens at 8–10 s), each with its own fighting rules (`mods` in `src/battle/arenas.ts`); the rule is shown under the arena name:
+  | Arena | Rules |
   |---|---|
-  | Город | час пик: предметы падают вдвое чаще, на поле до 3 |
-  | Лёд | скользко; замёрзшие руки бьют медленнее (замах ×2.4, серия ~в 1.6 раза дольше), иней из кулака, синеватые бойцы |
-  | Темнота | видно только вокруг бойцов; удары на 25% больнее |
-  | Луна | низкая гравитация; отбрасывание ×1.5, любой удар подбрасывает |
-  | Зеркало | лево ↔ право; 25% урона отражается в атакующего |
-  | Крыло | можно сбросить врага (−25 HP, спуск на парашюте), порывы ветра, отбрасывание ×1.3 |
-  | Вулкан | лавовые гейзеры: место подсвечивается за 0.9 с, потом −12 HP и подброс (бот отбегает) |
-  | Цирк | пол-батут: всё отскакивает, прыжки выше |
-  | Завод | конвейер тащит 130 px/с, раз в 5–7 с разворачивается («РЕВЕРС!») |
-  | Глубина | под водой: ходьба ×0.7, удары медленнее, отбрасывание ×0.7, плавные прыжки, пузыри |
-  | Магнит | бойцов тянет друг к другу, между ними электродуга |
-  | Казино | каждый удар — лотерея: урон ×0.5 … ×3 («ДЖЕКПОТ!») |
-  | Канализация | ядовитая вонь: у всех уходит 1.2 HP/с (до 1 HP — добивать надо ударом), капли с труб, зелёные испарения |
-  | Неон-пляж | закат, пальмы, синтвейв; раз в 3.5–7 с по дороге проносится спорткар (гудок и «⚠» за 1 с) — не подпрыгнул: −15 HP и отброс. Бот прыгает с шансом 85% |
-  | Бычья ферма | прикол над названием: лепёшки на полу (скользко, проносит вперёд, «ФУ!»), птицы роняют «подарки» (−6 HP и 2.5 с замедления, промах — новая лепёшка, до 7) |
+  | City | rush hour: items drop twice as often, up to 3 on the field |
+  | Ice | slippery; frozen hands punch slower (wind-up ×2.4, a combo string takes ~1.6× longer), frost puffs from the fists, bluish fighters |
+  | Darkness | you can only see around the fighters; hits deal 25% more damage |
+  | Moon | low gravity; knockback ×1.5, every hit launches |
+  | Mirror | left ↔ right; 25% of the damage is reflected back at the attacker |
+  | Wing | you can knock the enemy off (−25 HP, they float back down on a parachute), wind gusts, knockback ×1.3 |
+  | Volcano | lava geysers: the spot lights up 0.9 s in advance, then −12 HP and a launch (the bot runs away) |
+  | Circus | the floor is a trampoline: everything bounces, jumps go higher |
+  | Factory | a conveyor belt drags you at 130 px/s and reverses every 5–7 s ("REVERSE!") |
+  | Deep | underwater: walking ×0.7, slower punches, knockback ×0.7, floaty jumps, bubbles |
+  | Magnet | the fighters are pulled toward each other, with an electric arc between them |
+  | Casino | every hit is a lottery: damage ×0.5 … ×3 ("JACKPOT!") |
+  | Sewer | toxic stench: everyone loses 1.2 HP/s (down to 1 HP — you have to finish with a hit), drips from the pipes, green fumes |
+  | Neon Beach | sunset, palm trees, synthwave; every 3.5–7 s a sports car races along the road (horn and "⚠" 1 s ahead) — don't jump and you take −15 HP and get knocked back. The bot jumps with an 85% chance |
+  | Bull Farm | a joke on the title: cow pats on the floor (slippery, they slide you forward, "EW!"), birds drop "gifts" (−6 HP and 2.5 s of slowdown; a miss leaves a new cow pat, up to 7) |
 
-  У каждой арены своя музыкальная тема (17 треков в `src/core/music.ts`).
-  - **Крыло самолёта**: пол только на крыле, врага можно столкнуть. Упавший теряет 25 HP и спускается обратно на парашюте. Каждые 6–9 с порыв ветра сносит обоих к краю (в блоке сносит вдвое слабее). Бот старается сам не падать.
-  - **Рокировка**: раз в 18–30 с бойцы меняются местами (за 0.7 с — предупреждение: глич на бойцах и ⇄). Настройки — константы `SWAP_*` в `battleScene.ts`.
-  - **Диктор озвучивает всё** (`sfx.say(text, prio)`): «Fight!», «Double!/Combo!/POWER!» (только на попаданиях), «Blocked!», «Dodged!», подбор каждого предмета («Health!», «Double damage!», «Speed up!», «Poisoned!», «Sticky keys!», «Hot potato!», «Pass!», «Boom!», «Mine!»), «Swap!», «Overboard!», «Wind!», «Ten seconds!», «K.O.!/Time!», исход боя («You win!», «Player one wins!», «Perfect!»), выбор бойца («Choose your fighter!», имена, «Let's go!»). Приоритеты: важное перебивает мелкое, мелкое не встаёт в очередь, частые фразы с паузой между повторами. V — голос вкл/выкл.
-  - При смене арены низкий мужской голос говорит «Bull… SHIFT!» — встроенный синтез речи браузера (`sfx.announce()`), голос подбирается из системных (Ralph на macOS, Microsoft Guy/David на Windows, Google UK English Male в Chrome).
-  Смена арены — глич-переход (`pixi-filters` → `GlitchFilter`): картинка рвётся на сдвинутые полосы, цветовые каналы разъезжаются, старый и новый фон мигают друг через друга, поверх вспыхивают цифровые блоки и сканлайны, надпись «SHIFT → …» тоже сбоит. Фильтр снимается после перехода, чтобы пиксель-арт оставался чётким.
-- **Бот**: стейт-машина (подход, атака, блок, за предметом, паника, тупит, убегает от динамита). Сложность настраивается в `src/config.ts` → `BOT`.
-- **Звук** — процедурный синтез WebAudio без файлов (`src/core/sound.ts`):
-  - каждый эффект собран из слоёв (щелчок + «тело» + шум), с разбросом высоты, чтобы повторы не звучали одинаково;
-  - стерео-панорама по позиции бойца, лёгкий ревер (импульс генерируется), лимитер на выходе;
-  - тапы повышаются с каждым нажатием (комбо слышно), удары звучат громче по силе: джеб < комбо < мощный;
-  - отдельные звуки для прыжка, приземления, уклона, блока, всех предметов, мины, фитиля, «В бой!», смены арены, отсчёта последних 5 с, нокаута, победы и поражения;
-  - «голоса» бойцов на экране выбора (короткие блипы, у каждого свой тембр).
-  M — звук вкл/выкл.
-- **Музыка** — процедурный чиптюн (`src/core/music.ts`), тоже без файлов:
-  - секвенсор с планированием нот наперёд; импульсные волны в духе NES (12.5 / 25 / 50 %), бас с фильтром, барабаны, арпеджио, пэды, колокольчики, эхо;
-  - 7 треков: меню, выбор бойца и по одному на каждую арену (Город — драйв в ми миноре, Лёд — колокольчики, Темнота — фригийский лад и эхо, Луна — медленно и с пэдами, Зеркало — быстро в гармоническом миноре). При SHIFT арены меняется и трек;
-  - мелодия генерируется из «зерна» по схеме A A′ B A, поэтому каждый раз одна и та же и запоминается. Поменять тему трека — сменить `seed` в `TRACKS`;
-  - к концу боя (меньше 15 с или у кого-то < 30 HP) добавляются хэты, бочка и октавный дубль мелодии; на паузе музыка звучит приглушённо, под взрывы и нокаут убирается, на нокауте затихает.
-  N — музыка вкл/выкл (запоминается, как и M).
+  Every arena has its own music theme (17 tracks in `src/core/music.ts`).
+  - **Airplane wing**: the floor is only on the wing, and you can push the enemy off. Whoever falls loses 25 HP and floats back down on a parachute. Every 6–9 s a gust of wind pushes both fighters toward the edge (half as strong while blocking). The bot tries not to fall off.
+  - **Swap**: every 18–30 s the fighters swap places (with a 0.7 s warning: a glitch on the fighters and ⇄). Settings are the `SWAP_*` constants in `battleScene.ts`.
+  - **The announcer voices everything** (`sfx.say(text, prio)`): "Fight!", "Double!/Combo!/POWER!" (only on hits), "Blocked!", "Dodged!", every item pickup ("Health!", "Double damage!", "Speed up!", "Poisoned!", "Sticky keys!", "Hot potato!", "Pass!", "Boom!", "Mine!"), "Swap!", "Overboard!", "Wind!", "Ten seconds!", "K.O.!/Time!", the match result ("You win!", "Player one wins!", "Perfect!"), fighter select ("Choose your fighter!", names, "Let's go!"). Priorities: important lines interrupt minor ones, minor ones don't queue up, frequent phrases have a cooldown. V — voice on/off.
+  - When the arena changes, a deep male voice says "Bull… SHIFT!" using the browser's built-in speech synthesis (`sfx.announce()`); the voice is picked from the system voices (Ralph on macOS, Microsoft Guy/David on Windows, Google UK English Male in Chrome).
+  The arena change is a glitch transition (`pixi-filters` → `GlitchFilter`): the picture tears into shifted strips, the color channels split apart, the old and new backgrounds flicker through each other, digital blocks and scanlines flash on top, and the "SHIFT → …" caption glitches too. The filter is removed after the transition so the pixel art stays crisp.
+- **Bot**: a state machine (approach, attack, block, go for an item, panic, hesitate, run away from dynamite). Difficulty is configured in `src/config.ts` → `BOT`.
+- **Sound** — procedural WebAudio synthesis with no audio files (`src/core/sound.ts`):
+  - every effect is built from layers (click + "body" + noise), with pitch variation so repeats don't sound identical;
+  - stereo panning by fighter position, light reverb (the impulse is generated), a limiter on the output;
+  - taps rise in pitch with every press (you can hear the combo), hits get louder with strength: jab < combo < power hit;
+  - separate sounds for jump, landing, dodge, block, every item, the mine, the fuse, "Fight!", arena change, the last-5-seconds countdown, knockout, victory and defeat;
+  - fighter "voices" on the select screen (short blips, each with its own timbre).
+  M — sound on/off.
+- **Music** — procedural chiptune (`src/core/music.ts`), also with no files:
+  - a sequencer that schedules notes ahead of time; NES-style pulse waves (12.5 / 25 / 50 %), filtered bass, drums, arpeggios, pads, bells, echo;
+  - tracks for the menu, fighter select and one per arena (City — driving E minor, Ice — bells, Darkness — Phrygian mode with echo, Moon — slow with pads, Mirror — fast in harmonic minor). When the arena SHIFTs, the track changes too;
+  - each melody is generated from a "seed" in an A A′ B A form, so it's the same every time and sticks in your head. To change a track's theme, change its `seed` in `TRACKS`;
+  - near the end of a fight (under 15 s left or someone below 30 HP) hi-hats, a kick and an octave double of the melody kick in; when paused the music is muffled, it ducks under explosions and fades out on a knockout.
+  N — music on/off (remembered, like M).
 
-## Апдейт «больше боя»
+## "More fighting" update
 
-- Удары ногами: в цепочке (3-й и 4-й удары), подсечка (присед + тап) и удар в полёте (прыжок + тап); 5 новых поз для всех бойцов.
-- Урон снижен примерно на 30% (серия 25 вместо 36), бот на «Нормальном» и «Сложном» чаще блокирует, быстрее реагирует, подсекает присевших и бьёт в прыжке.
-- Раунды до 2 побед: «РАУНД 1/2», «ФИНАЛЬНЫЙ РАУНД», квадратики выигранных раундов у полосок HP, счёт раундов на экране результата.
-- Каждый бой и каждый раунд начинается на случайной арене.
+- Kicks: in the combo string (3rd and 4th hits), a sweep (crouch + tap) and a flying kick (jump + tap); 5 new poses for every fighter.
+- Damage reduced by about 30% (a full string deals 25 instead of 36); on Normal and Hard the bot blocks more often, reacts faster, sweeps crouching opponents and attacks in the air.
+- Rounds to 2 wins: "ROUND 1/2", "FINAL ROUND", round-win squares next to the HP bars, round score on the results screen.
+- Every match and every round starts in a random arena.
 
-## Финальный апдейт
+## Final update
 
-- Онлайн-режим убран (кнопки «Онлайн — скоро» больше нет).
-- **Сложность бота** — Лёгкий / Нормальный / Сложный: на экране выбора бойца, стрелки ← / → или клик, запоминается (`BOT_PRESETS` в `config.ts`).
-- **Статистика боя** на экране результата: удары, урон, лучшая серия, заблокировано.
-- **Подсказка новичку** в самом первом бою (пропадает через 9 с или после 3 попаданий).
-- **Полный экран**: кнопка в меню и клавиша F.
-- Иконка вкладки (`public/favicon.svg`), описание страницы, команда `npm run zip` для itch.io.
+- Online mode removed (no more "Online — coming soon" button).
+- **Bot difficulty** — Easy / Normal / Hard: on the fighter select screen, ← / → arrows or click, remembered (`BOT_PRESETS` in `config.ts`).
+- **Match stats** on the results screen: hits, damage, best combo, blocked.
+- **Beginner hint** in the very first fight (disappears after 9 s or 3 hits).
+- **Fullscreen**: a button in the menu and the F key.
+- Tab icon (`public/favicon.svg`), page description, and an `npm run zip` command for itch.io.
 
-## Бойцы и языки
+## Fighters and languages
 
-- **5 бойцов** с экраном выбора (после выбора режима): Shifty, Bully, Jarona, Robo-Tab, Granny Caps. Если оба выбрали одного, у второго альтернативная палитра. Против бота бот выбирает случайно.
-- Новый скин = объект `Skin` в `src/art/fighters.ts`: части (`head`, `hairStyle`, `eyes`, `torso`) и палитра. Добавить его в массив `SKINS`, а описание `bio…` — в `src/i18n.ts`.
-- **7 языков**: English, Русский, Українська, Español, Deutsch, Français, Português. Определяются по браузеру, переключаются кнопкой в меню или клавишей L. Длинные строки автоматически ужимаются (`fit()` / `maxWidth`).
+- **5 fighters** with a select screen (after choosing the mode): Shifty, Bully, Jarona, Robo-Tab, Granny Caps. If both players pick the same one, the second gets an alternate palette. Against the bot, the bot picks at random.
+- A new skin is a `Skin` object in `src/art/fighters.ts`: parts (`head`, `hairStyle`, `eyes`, `torso`) and a palette. Add it to the `SKINS` array and its `bio…` description to `src/i18n.ts`.
+- **7 languages**: English, Русский, Українська, Español, Deutsch, Français, Português. Detected from the browser, switched with a menu button or the L key. Long strings shrink automatically (`fit()` / `maxWidth`).
 
-## Арт
+## Art
 
-Весь пиксель-арт генерируется кодом при запуске, файлов картинок нет:
+All pixel art is generated by code at startup — there are no image files:
 
-- `src/art/pixel.ts` — мини-движок: рисуем примитивами по пикселям, автоконтур, превращаем в текстуру с `nearest`. Один игровой пиксель равен 3×3 на экране (`PIX`).
-- `src/art/fighters.ts` — бойцы собираются из частей, по 15 поз на каждого (стойка, ходьба, прыжок, присед, удары в голову и в корпус, замах, мощный удар, блок, «больно»), у каждой есть белая вспышка для попадания.
-- `src/art/items.ts` — 7 предметов (с кадрами мигания) и парашют.
-- Арены рисуются векторно, а выводятся уменьшенными в 3 раза с `nearest`, отсюда пиксельный вид.
-- Шрифт — Tiny5 (OFL), пакет `@fontsource/tiny5`: полная кириллица (рус/укр) и расширенная латиница. (Pixelify Sans не подошёл: кривая кириллица.)
+- `src/art/pixel.ts` — a mini engine: draw primitives pixel by pixel, auto-outline, turn the result into a texture with `nearest` filtering. One game pixel equals 3×3 screen pixels (`PIX`).
+- `src/art/fighters.ts` — fighters are assembled from parts, with 15 poses each (stance, walk, jump, crouch, head and body punches, wind-up, power hit, block, "ouch"), each with a white flash for hits.
+- `src/art/items.ts` — 7 items (with blink frames) and a parachute.
+- Arenas are drawn as vectors and rendered at 1/3 scale with `nearest`, which gives them the pixel look.
+- Font — Tiny5 (OFL), the `@fontsource/tiny5` package: full Cyrillic (Russian/Ukrainian) and extended Latin. (Pixelify Sans didn't work out: its Cyrillic is wonky.)
 
-Посмотреть весь пак: открыть `http://localhost:5173/?sheet` (← / → — боец, Shift — альт-палитра). Клавиша **P** скачивает атлас `bullshift-atlas.png` со всеми бойцами и палитрами (1 пиксель = 1 пиксель). Его можно отдать художнику как основу для ручной перерисовки.
+To see the whole pack, open `http://localhost:5173/?sheet` (← / → — fighter, Shift — alternate palette). The **P** key downloads a `bullshift-atlas.png` atlas with every fighter and palette (1 pixel = 1 pixel), which can be handed to an artist as a base for a hand-drawn redraw.
 
-## Структура
+## Structure
 
 ```
 src/
-  config.ts            — все числа баланса (урон, тайминги, предметы, арены, бот)
-  i18n.ts              — тексты RU/EN
-  core/                — Pixi-приложение и сцены, клавиатура, звук, кнопки
+  config.ts            — all balance numbers (damage, timings, items, arenas, bot)
+  i18n.ts              — UI text for all languages
+  core/                — Pixi app and scenes, keyboard, sound, buttons
   battle/
-    fighter.ts         — боец: физика, тап/удержание Shift, комбо, блок, отрисовка
-    intent.ts          — «что нажато» (общий формат для человека, бота и будущей сети)
+    fighter.ts         — fighter: physics, Shift tap/hold, combos, block, rendering
+    intent.ts          — "what's pressed" (shared format for a human, the bot and a future network mode)
     controllers.ts     — HumanController, BotController
-    items.ts           — падающие предметы
-    arenas.ts          — арены и их модификаторы
-    battleScene.ts     — бой: попадания, взрывы, смена арен, HUD
-    fx.ts              — частицы, всплывающие цифры, тряска
-  scenes/              — меню, выбор режима, «Как играть», результат
+    items.ts           — falling items
+    arenas.ts          — arenas and their modifiers
+    battleScene.ts     — the fight: hits, explosions, arena changes, HUD
+    fx.ts              — particles, floating numbers, screen shake
+  scenes/              — menu, mode select, "How to play", results
 ```
 
-Игрок справа — это просто `Controller` (человек или бот). Онлайн-режима нет и не планируется: игра — локальный 1 на 1 и бой с ботом.
+The right-side player is just a `Controller` (human or bot). There is no online mode and none is planned: the game is local 1 vs 1 and fights against the bot.
 
-## Заливка на itch.io
+## Publishing to itch.io
 
 ```bash
 npm run zip
 ```
 
-Команда собирает игру и кладёт рядом `bullshift-itch.zip` (`index.html` в корне архива, как требует itch.io; нужна утилита `zip`, на macOS/Linux есть по умолчанию).
+This builds the game and puts `bullshift-itch.zip` next to it (`index.html` at the root of the archive, as itch.io requires; needs the `zip` utility, which macOS/Linux have by default).
 
-1. На itch.io: Kind of project → **HTML**, загрузить `bullshift-itch.zip`, отметить «This file will be played in the browser».
-2. Размер окна: 1280×720, включить «Fullscreen button» (в игре тоже есть кнопка полного экрана и клавиша F).
-3. В описание добавить предупреждение для Windows про «Залипание клавиш» (5× Shift).
-4. Исходники — в публичный репозиторий на GitHub (обязательное условие джема).
+1. On itch.io: Kind of project → **HTML**, upload `bullshift-itch.zip`, check "This file will be played in the browser".
+2. Viewport size: 1280×720, enable "Fullscreen button" (the game also has its own fullscreen button and the F key).
+3. Add a warning about Windows Sticky Keys (5× Shift) to the description.
+4. Put the source code in a public GitHub repository (a jam requirement).
 
-## Известное
+## Known issues
 
-- **Windows**: пять нажатий Shift подряд вызывают системное «Залипание клавиш». Его нужно отключить в настройках Windows, предупреждение есть на экране «Как играть» (стоит повторить и в описании на itch).
-- На некоторых клавиатурах не все комбинации клавиш двух игроков регистрируются одновременно (ограничение железа).
+- **Windows**: pressing Shift five times in a row triggers the system Sticky Keys prompt. Turn it off in Windows settings; there's a warning on the "How to play" screen (worth repeating in the itch.io description too).
+- On some keyboards, not every key combination of two players registers at the same time (a hardware limitation).
