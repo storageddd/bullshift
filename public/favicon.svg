@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- пиксельная клавиша Shift со стрелкой -->
+  <rect x="0" y="1" width="16" height="15" fill="#0c0a1f"/>
+  <rect x="1" y="2" width="14" height="13" fill="#9a9ab0"/>
+  <rect x="1" y="2" width="14" height="11" fill="#ffe14d"/>
+  <path fill="#0c0a1f" d="M7 3h2v1h1v1h1v1h1v1h-3v4h-4v-4h-3v-1h1v-1h1v-1h1z"/>
+</svg>
